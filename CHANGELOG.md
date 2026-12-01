@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026.12.0](https://github.com/proconnect-gouv/api-partenaires/compare/2026.11.6...2026.12.0) (2026-12-01)
+
+### Changements
+
+- Correction de l’allowlist d’après l’annuaire DILA : `mairie-torccay.fr` (fournisseur `82263f77`) retiré, `mairie-torccay.fr` (fournisseur `f5154035`) retiré.
+
+### Ajouté
+
+- ✨ add GET /api/me to check a ProConnect connection ([#281](https://github.com/proconnect-gouv/api-partenaires/issues/281)) ([97613e8](https://github.com/proconnect-gouv/api-partenaires/commit/97613e876830d40891c114ec15ff1e880ee0a54f))
+
+### Modifié
+
+- 🔧 drop 2 rows DILA refuses ([#283](https://github.com/proconnect-gouv/api-partenaires/issues/283)) ([6b420a7](https://github.com/proconnect-gouv/api-partenaires/commit/6b420a79c90ba3ff10d332339831cd51880b9a01))
+
+### Dépendances
+
+- ⬆️ Lock file maintenance ([#285](https://github.com/proconnect-gouv/api-partenaires/issues/285)) ([da9b8ab](https://github.com/proconnect-gouv/api-partenaires/commit/da9b8ab9a6180ca1cc472e8ffec7c21cedd211d0))
+
 ## [2026.11.6](https://github.com/proconnect-gouv/api-partenaires/compare/2026.11.5...2026.11.6) (2026-11-27)
 
 ### Changements
