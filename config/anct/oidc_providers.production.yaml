@@ -151323,10 +151323,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
         siret: "21370163400015"
         source: candidate
-      - domain: nzn.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
-        siret: "21370163400015"
-        source: dila
       - domain: ville-nazelles-negron.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
         siret: "21370163400015"
@@ -682262,10 +682258,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/588669ef-f83e-4484-8970-027a4ffe85c7
         siret: "21520411600010"
         source: candidate
-      - domain: mairie-luzy52.fr
-        fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/588669ef-f83e-4484-8970-027a4ffe85c7
-        siret: "21520411600010"
-        source: dila
       - domain: mairie-luzysurmarne.fr
         fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/588669ef-f83e-4484-8970-027a4ffe85c7
         siret: "21520411600010"
@@ -754223,10 +754215,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
         siret: "21370163400015"
         source: candidate
-      - domain: nzn.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
-        siret: "21370163400015"
-        source: dila
       - domain: ville-nazelles-negron.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/e5402117-3fb1-49ff-b07f-9de972c7849a
         siret: "21370163400015"
@@ -761495,10 +761483,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/326654e4-371f-4536-8d70-59d27e39ca51
         siret: "21520253200010"
         source: candidate
-      - domain: villedenogent52.com
-        fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/326654e4-371f-4536-8d70-59d27e39ca51
-        siret: "21520253200010"
-        source: dila
       - domain: villedenogent52.fr
         fiche: https://lannuaire.service-public.gouv.fr/grand-est/haute-marne/326654e4-371f-4536-8d70-59d27e39ca51
         siret: "21520253200010"
@@ -1030026,35 +1030010,35 @@ oidc_providers:
         siret: "21650440700018"
         source: candidate
       - domain: mairie-tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: mairie-tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: dila
       - domain: tarcenay-foucherans25.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenayfoucherans25.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: ville-tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: ville-tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: mairie-tardes.fr
@@ -1192281,35 +1192265,35 @@ oidc_providers:
         siret: "21890408400017"
         source: candidate
       - domain: mairie-tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: mairie-tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: dila
       - domain: tarcenay-foucherans25.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: tarcenayfoucherans25.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: ville-tarcenay-foucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: ville-tarcenayfoucherans.fr
-        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/7842068e-95bd-4008-9dd2-c75705fd84f7
+        fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/doubs/b03581f8-3c1c-4709-bb11-dd439d67e49c
         siret: "20008275800018"
         source: candidate
       - domain: mairie-tarsul.fr
