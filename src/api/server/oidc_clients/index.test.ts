@@ -743,6 +743,14 @@ describe("ProConnect access token", () => {
       title: "userinfo is encrypted",
     },
     {
+      proconnect: proconnect_vouching_for({
+        introspection: () =>
+          Response.json({ error: "invalid_request" }, { status: 400 }),
+        people: [JEANNE],
+      }).fetch,
+      title: "introspection refuses the request for another reason",
+    },
+    {
       proconnect: async () => {
         throw new DOMException("timed out", "TimeoutError");
       },
@@ -768,6 +776,70 @@ describe("ProConnect access token", () => {
     });
     error.mockRestore();
   });
+
+  test.each<{
+    introspection: () => Response;
+    logged: Record<string, unknown>;
+    title: string;
+  }>([
+    {
+      introspection: () =>
+        Response.json({ error: "invalid_client" }, { status: 401 }),
+      logged: {
+        "http.response.status_code": 401,
+        "oauth.error": "invalid_client",
+      },
+      title: "401 invalid_client",
+    },
+    {
+      introspection: () =>
+        Response.json({ error: "invalid_client" }, { status: 400 }),
+      logged: {
+        "http.response.status_code": 400,
+        "oauth.error": "invalid_client",
+      },
+      title: "400 invalid_client",
+    },
+    {
+      introspection: () => new Response("", { status: 401 }),
+      logged: { "http.response.status_code": 401 },
+      title: "a bare 401",
+    },
+  ])(
+    "answers 500 when introspection rejects our own credentials with $title",
+    async ({ introspection, logged }) => {
+      const error = spyOn(console, "error").mockImplementation(() => {});
+      const app = create_test_app({
+        proconnect: proconnect_vouching_for({ introspection, people: [JEANNE] })
+          .fetch,
+      });
+
+      const res = await token_call(app, "GET", "/api/oidc_clients", {
+        as: JEANNE,
+      });
+      const lines = error.mock.calls.map(([line]) => String(line));
+      error.mockRestore();
+
+      expect({ body: await res.json(), status: res.status }).toEqual({
+        body: {
+          detail:
+            "Resource server credentials rejected by the identity provider",
+        },
+        status: 500,
+      });
+      expect(lines.map((line) => JSON.parse(line))).toEqual([
+        {
+          event: "proconnect.credentials.rejected",
+          level: "error",
+          "url.full": `${PROCONNECT_ISSUER}/token/introspection`,
+          ...logged,
+        },
+      ]);
+      expect(lines.join("\n")).not.toMatch(
+        /jeanne-access-token|api-partenaires-secret/,
+      );
+    },
+  );
 
   test("logs a federation failure without the token", async () => {
     const error = spyOn(console, "error").mockImplementation(() => {});

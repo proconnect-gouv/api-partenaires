@@ -59,9 +59,21 @@ export type AccessTokenVerdict =
         | "token_type_mismatch";
     };
 
+export type ProconnectFailure =
+  | {
+      readonly kind: "credentials_rejected";
+      readonly http_status: number;
+      readonly oauth_error: string | undefined;
+      readonly url: string;
+    }
+  | {
+      readonly kind: "federation_unavailable";
+      readonly http_failure: HttpFailure;
+    };
+
 export type VerifyAccessToken = (
   access_token: string,
-) => Promise<Result<AccessTokenVerdict, HttpFailure>>;
+) => Promise<Result<AccessTokenVerdict, ProconnectFailure>>;
 
 type ResourceServer = {
   allow_http_issuer: boolean;
@@ -108,7 +120,7 @@ function judge_userinfo({
 }: {
   token: Extract<ReturnType<typeof judge_introspection>, { kind: "active" }>;
   userinfo: Result<unknown, HttpFailure>;
-}): Result<AccessTokenVerdict, HttpFailure> {
+}): Result<AccessTokenVerdict, ProconnectFailure> {
   if (!userinfo.ok) {
     const failure = userinfo.error;
     switch (failure.kind) {
@@ -118,7 +130,7 @@ function judge_userinfo({
           failure.cause.code === "OAUTH_JSON_ATTRIBUTE_COMPARISON_FAILED"
         )
           return ok({ kind: "rejected", reason: "token_subject_mismatch" });
-        return userinfo;
+        return err(federation_unavailable(failure));
       case "http_error":
         switch (failure.http_status) {
           // The federation session can end between introspection and userinfo.
@@ -127,10 +139,10 @@ function judge_userinfo({
           case 403:
             return ok({ kind: "rejected", reason: "token_scope_insufficient" });
         }
-        return userinfo;
+        return err(federation_unavailable(failure));
       case "request_failed":
       case "timeout":
-        return userinfo;
+        return err(federation_unavailable(failure));
       default:
         return assert_never(failure);
     }
@@ -144,6 +156,10 @@ function judge_userinfo({
     email: claims.data.email,
     sub: token.sub,
   });
+}
+
+function federation_unavailable(http_failure: HttpFailure): ProconnectFailure {
+  return { kind: "federation_unavailable", http_failure };
 }
 
 function federation_failure({
@@ -180,13 +196,37 @@ function oauth_error_fields(cause: unknown) {
   };
 }
 
-async function call_federation<T>({
+function introspection_failure({
+  cause,
+  failure,
+}: {
+  cause: unknown;
+  failure: HttpFailure;
+}): ProconnectFailure {
+  const oauth_error =
+    cause instanceof client.ResponseBodyError ? cause.error : undefined;
+  if (
+    failure.kind === "http_error" &&
+    (failure.http_status === 401 || oauth_error === "invalid_client")
+  )
+    return {
+      kind: "credentials_rejected",
+      http_status: failure.http_status,
+      oauth_error,
+      url: failure.url,
+    };
+  return federation_unavailable(failure);
+}
+
+async function call_federation<T, E>({
+  fail,
   request,
   url,
 }: {
+  fail: (failed: { cause: unknown; failure: HttpFailure }) => E;
   request: () => Promise<T>;
   url: string;
-}): Promise<Result<T, HttpFailure>> {
+}): Promise<Result<T, E>> {
   log("debug", { event: "proconnect.request", "url.full": url });
   const start = performance.now();
   try {
@@ -205,7 +245,7 @@ async function call_federation<T>({
       ...http_failure_fields(failure),
       ...oauth_error_fields(cause),
     });
-    return err(failure);
+    return err(fail({ cause, failure }));
   }
 }
 
@@ -216,10 +256,11 @@ async function discover_federation({
   client_secret,
   fetch,
   issuer,
-}: ResourceServer): Promise<Result<Federation, HttpFailure>> {
+}: ResourceServer): Promise<Result<Federation, ProconnectFailure>> {
   const execute = allow_http_issuer ? [client.allowInsecureRequests] : [];
   const url = `${issuer}/.well-known/openid-configuration`;
   const discovered = await call_federation({
+    fail: ({ failure }) => federation_unavailable(failure),
     request: () =>
       client.discovery(
         new URL(issuer),
@@ -234,7 +275,13 @@ async function discover_federation({
   const metadata = discovered.value.serverMetadata();
   const endpoints = server_metadata_schema.safeParse(metadata);
   if (!endpoints.success)
-    return err({ cause: endpoints.error, kind: "bad_response", url });
+    return err(
+      federation_unavailable({
+        cause: endpoints.error,
+        kind: "bad_response",
+        url,
+      }),
+    );
   return ok({
     introspection: {
       config: discovered.value,
@@ -281,6 +328,7 @@ export function create_verify_access_token(
     const { introspection, userinfo } = federation;
 
     const introspected = await call_federation({
+      fail: introspection_failure,
       request: () =>
         client.tokenIntrospection(introspection.config, access_token),
       url: introspection.url,
@@ -288,11 +336,13 @@ export function create_verify_access_token(
     if (!introspected.ok) return introspected;
     const parsed = introspection_schema.safeParse(introspected.value);
     if (!parsed.success)
-      return err({
-        cause: parsed.error,
-        kind: "bad_response",
-        url: introspection.url,
-      });
+      return err(
+        federation_unavailable({
+          cause: parsed.error,
+          kind: "bad_response",
+          url: introspection.url,
+        }),
+      );
     log("debug", {
       active: parsed.data.active,
       client_id: parsed.data.client_id,
@@ -308,6 +358,7 @@ export function create_verify_access_token(
     return judge_userinfo({
       token,
       userinfo: await call_federation({
+        fail: ({ failure }) => failure,
         request: () =>
           client.fetchUserInfo(token.userinfo_config, access_token, token.sub),
         url: userinfo.url,

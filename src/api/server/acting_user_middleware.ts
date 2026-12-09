@@ -69,11 +69,31 @@ function create_access_token_middleware({
 
     const verified = await verify_access_token(access_token);
     if (!verified.ok) {
-      log("error", {
-        event: "proconnect.request.failed",
-        ...http_failure_fields(verified.error),
-      });
-      return c.json({ detail: "Identity provider unavailable" }, 503);
+      const failure = verified.error;
+      switch (failure.kind) {
+        case "credentials_rejected":
+          log("error", {
+            event: "proconnect.credentials.rejected",
+            "http.response.status_code": failure.http_status,
+            "oauth.error": failure.oauth_error,
+            "url.full": failure.url,
+          });
+          return c.json(
+            {
+              detail:
+                "Resource server credentials rejected by the identity provider",
+            },
+            500,
+          );
+        case "federation_unavailable":
+          log("error", {
+            event: "proconnect.request.failed",
+            ...http_failure_fields(failure.http_failure),
+          });
+          return c.json({ detail: "Identity provider unavailable" }, 503);
+        default:
+          return assert_never(failure);
+      }
     }
     const verdict = verified.value;
     switch (verdict.kind) {
