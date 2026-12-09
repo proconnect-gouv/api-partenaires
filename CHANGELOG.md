@@ -1,5 +1,33 @@
 # Changelog
 
+## [2026.12.0](https://github.com/proconnect-gouv/api-partenaires/compare/2026.11.6...2026.12.0) (2026-12-09)
+
+### Changements
+
+- Correction de l’allowlist d’après l’annuaire DILA : `mairie-torccay.fr` (fournisseur `82263f77`) retiré, `mairie-torccay.fr` (fournisseur `f5154035`) retiré.
+- Correction de l’allowlist d’après l’annuaire DILA : `nzn.fr` (fournisseur `82263f77`) retiré, `mairie-luzy52.fr` (fournisseur `f5154035`) retiré, `nzn.fr` (fournisseur `f5154035`) retiré, `villedenogent52.com` (fournisseur `f5154035`) retiré, `mairie-tarcenay-foucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `mairie-tarcenayfoucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `tarcenay-foucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `tarcenay-foucherans25.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `tarcenayfoucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `tarcenayfoucherans25.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `ville-tarcenay-foucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `ville-tarcenayfoucherans.fr` (fournisseur `f5154035`) pointe vers sa nouvelle fiche, `mairie-tarcenay-foucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `mairie-tarcenayfoucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `tarcenay-foucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `tarcenay-foucherans25.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `tarcenayfoucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `tarcenayfoucherans25.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `ville-tarcenay-foucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche, `ville-tarcenayfoucherans.fr` (fournisseur `f895c910`) pointe vers sa nouvelle fiche.
+- Correction de l’allowlist d’après l’annuaire DILA : `legrostheil.fr` (fournisseur `f5154035`) retiré.
+
+### Ajouté
+
+- ✨ add GET /api/me to check a ProConnect connection ([#281](https://github.com/proconnect-gouv/api-partenaires/issues/281)) ([97613e8](https://github.com/proconnect-gouv/api-partenaires/commit/97613e876830d40891c114ec15ff1e880ee0a54f))
+
+### Modifié
+
+- 🔧 drop 1 row DILA refuses ([#290](https://github.com/proconnect-gouv/api-partenaires/issues/290)) ([6ef17a0](https://github.com/proconnect-gouv/api-partenaires/commit/6ef17a039a72a9b6c491f915ccd5df26631424fd))
+- 🔧 repoint 16 rows and drop 4 rows DILA refuses ([#286](https://github.com/proconnect-gouv/api-partenaires/issues/286)) ([3ebe002](https://github.com/proconnect-gouv/api-partenaires/commit/3ebe00205d2919f81983cbc028efdb7515b051a8))
+- 🔧 drop 2 rows DILA refuses ([#283](https://github.com/proconnect-gouv/api-partenaires/issues/283)) ([6b420a7](https://github.com/proconnect-gouv/api-partenaires/commit/6b420a79c90ba3ff10d332339831cd51880b9a01))
+
+### Corrigé
+
+- 🐛 tell rejected resource-server credentials apart from an outage ([#291](https://github.com/proconnect-gouv/api-partenaires/issues/291)) ([792d638](https://github.com/proconnect-gouv/api-partenaires/commit/792d638b2fdc31660c5e807494c47323f089dff1))
+
+### Dépendances
+
+- ⬆️ Bump @proconnect-gouv/proconnect.core from 1.1.1 to 1.1.3 ([#288](https://github.com/proconnect-gouv/api-partenaires/issues/288)) ([aff1329](https://github.com/proconnect-gouv/api-partenaires/commit/aff132938115849a1f06497497204bdeb0beccf9))
+- ⬆️ Bump hono from 4.13.21 to 4.13.23 ([#289](https://github.com/proconnect-gouv/api-partenaires/issues/289)) ([d6de458](https://github.com/proconnect-gouv/api-partenaires/commit/d6de45874ac553026406b54b380aa51eeefdb5da))
+- ⬆️ Lock file maintenance ([#285](https://github.com/proconnect-gouv/api-partenaires/issues/285)) ([da9b8ab](https://github.com/proconnect-gouv/api-partenaires/commit/da9b8ab9a6180ca1cc472e8ffec7c21cedd211d0))
+
 ## [2026.11.6](https://github.com/proconnect-gouv/api-partenaires/compare/2026.11.5...2026.11.6) (2026-11-27)
 
 ### Changements
