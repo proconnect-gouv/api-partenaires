@@ -1,0 +1,1 @@
+`/api/oidc_clients` n'accepte plus que le jeton d'accès ProConnect de la personne : la signature HMAC avec `?email=` et `OIDC_CLIENTS_API_SECRET` sont supprimées, ainsi que `FEATURE_ENABLE_SANDBOX_ENDPOINT`. Les variables `PROCONNECT_*` deviennent requises au démarrage.

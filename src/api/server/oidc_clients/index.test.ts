@@ -1,5 +1,4 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { createHmac } from "node:crypto";
 
 import { ObjectId } from "mongodb";
 import type { CustomFetch } from "openid-client";
@@ -17,7 +16,6 @@ import type { OidcClientDoc, OidcClientStore } from "./index";
 const CALLER = "test@example.com";
 const CIPHER_PASS = "test-cipher-pass-32-bytes-long!!";
 const ESPACE_PARTENAIRES = "espace-partenaires";
-const OIDC_CLIENTS_SECRET = "test-oidc-clients-secret";
 const OIDC_PROVIDERS_SECRET = "test-oidc-providers-secret";
 const PROCONNECT_ISSUER = "https://proconnect.example/api/v2";
 
@@ -78,58 +76,41 @@ function proconnect_vouching_for({
   return { fetch, introspected };
 }
 
-function sign(
-  method: string,
-  path_with_query: string,
-  timestamp: string,
-  body?: string,
-  secret = OIDC_CLIENTS_SECRET,
-) {
-  const url = new URL(path_with_query, "http://test");
-  const query = url.search ? url.search.slice(1) : "";
-  let message = `${timestamp}:${method}:${url.pathname}?${query}`;
-  if (body) message += `:${body}`;
-  return createHmac("sha256", secret).update(message).digest("hex");
+function person(email: string): Person {
+  return { access_token: `${email}-access-token`, email, sub: `${email}-sub` };
+}
+
+const PEOPLE = [
+  CALLER,
+  "intruder@example.com",
+  "other@example.com",
+  "owner@example.com",
+].map(person);
+
+function verify_with({
+  allowed_client_ids = [ESPACE_PARTENAIRES],
+  fetch = proconnect_vouching_for({ people: PEOPLE }).fetch,
+}: {
+  allowed_client_ids?: string[];
+  fetch?: CustomFetch;
+} = {}) {
+  return create_verify_access_token({
+    allow_http_issuer: false,
+    allowed_client_ids,
+    client_id: "api-partenaires",
+    client_secret: "api-partenaires-secret",
+    fetch,
+    issuer: https_issuer_schema.parse(PROCONNECT_ISSUER),
+  });
 }
 
 function api_call(
   app: ReturnType<typeof create_app>,
   method: string,
   path: string,
-  {
-    authorization,
-    json_data,
-    override_signature,
-    override_timestamp,
-    secret,
-    email,
-  }: {
-    authorization?: string;
-    json_data?: unknown;
-    override_signature?: string;
-    override_timestamp?: string;
-    secret?: string;
-    email?: string;
-  } = {},
+  { email = CALLER, json_data }: { email?: string; json_data?: unknown } = {},
 ) {
-  const full_path =
-    email && !path.includes("email=")
-      ? `${path}${path.includes("?") ? "&" : "?"}email=${encodeURIComponent(email)}`
-      : path;
-  const timestamp = override_timestamp ?? String(Math.floor(Date.now() / 1000));
-  const body = json_data !== undefined ? JSON.stringify(json_data) : undefined;
-  const signature =
-    override_signature ?? sign(method, full_path, timestamp, body, secret);
-  return app.request(full_path, {
-    method,
-    headers: {
-      "X-Signature": signature,
-      "X-Timestamp": timestamp,
-      ...(body !== undefined ? { "content-type": "application/json" } : {}),
-      ...(authorization !== undefined ? { authorization } : {}),
-    },
-    body,
-  });
+  return token_call(app, method, path, { as: person(email), json_data });
 }
 
 function token_call(
@@ -159,16 +140,12 @@ function token_call(
 
 function create_test_app({
   allowed_client_ids = [ESPACE_PARTENAIRES],
-  enable_sandbox = true,
-  oidc_clients_secret = OIDC_CLIENTS_SECRET,
   oidc_providers_secret = OIDC_PROVIDERS_SECRET,
-  proconnect,
+  proconnect = proconnect_vouching_for({ people: PEOPLE }).fetch,
   rate_limit_per_minute = Infinity,
   rate_limit_per_minute_per_user = Infinity,
 }: {
   allowed_client_ids?: string[];
-  enable_sandbox?: boolean;
-  oidc_clients_secret?: string;
   oidc_providers_secret?: string;
   proconnect?: CustomFetch;
   rate_limit_per_minute?: number;
@@ -241,102 +218,45 @@ function create_test_app({
     check_ready: async () => {},
     oidc_clients,
     oidc_providers_api_secret: oidc_providers_secret,
-    oidc_clients_api_secret: oidc_clients_secret,
     max_timestamp_diff: 300,
     client_secret_cipher_pass: CIPHER_PASS,
-    enable_sandbox_endpoint: enable_sandbox,
     find_unreachable_domains: async () => ok([]),
-    verify_access_token:
-      proconnect &&
-      create_verify_access_token({
-        allow_http_issuer: false,
-        allowed_client_ids,
-        client_id: "api-partenaires",
-        client_secret: "api-partenaires-secret",
-        fetch: proconnect,
-        issuer: https_issuer_schema.parse(PROCONNECT_ISSUER),
-      }),
+    verify_access_token: verify_with({ allowed_client_ids, fetch: proconnect }),
   });
 }
 
-describe("signature middleware", () => {
-  test("rejects a request without authentication headers", async () => {
-    const app = create_test_app();
-    const res = await app.request("/api/oidc_clients");
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({
-      detail: "Missing authentication headers",
-    });
-  });
+describe("signed requests", () => {
+  test("refuses the former signature and ?email= on every person route, whatever the email", async () => {
+    const proconnect = proconnect_vouching_for({ people: PEOPLE });
+    const app = create_test_app({ proconnect: proconnect.fetch });
+    const signed = {
+      "X-Signature": "0".repeat(64),
+      "X-Timestamp": String(Math.floor(Date.now() / 1000)),
+    };
 
-  test("rejects an invalid signature", async () => {
-    const app = create_test_app();
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      override_signature: "invalid",
-      email: CALLER,
-    });
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ detail: "Invalid signature" });
-  });
+    const responses = await Promise.all([
+      app.request(`/api/oidc_clients?email=${CALLER}`, { headers: signed }),
+      app.request(`/api/oidc_clients?email=${CALLER}`, {
+        body: JSON.stringify({ name: "Usurpé" }),
+        headers: { ...signed, "content-type": "application/json" },
+        method: "POST",
+      }),
+      app.request(`/api/me?email=${CALLER}`, { headers: signed }),
+    ]);
 
-  test("rejects an expired timestamp", async () => {
-    const app = create_test_app();
-    const old_timestamp = String(Math.floor(Date.now() / 1000) - 600);
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      override_timestamp: old_timestamp,
-      email: CALLER,
-    });
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ detail: "Timestamp expired" });
-  });
-
-  test("rejects a non-numeric timestamp", async () => {
-    const app = create_test_app();
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      override_timestamp: "not-a-number",
-      email: CALLER,
-    });
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ detail: "Invalid timestamp" });
-  });
-
-  test("does not apply to /livez route", async () => {
-    const app = create_test_app();
-    expect((await app.request("/livez")).status).toBe(200);
+    expect(
+      responses.map((res) => [res.status, res.headers.get("WWW-Authenticate")]),
+    ).toEqual([
+      [401, "Bearer"],
+      [401, "Bearer"],
+      [401, "Bearer"],
+    ]);
+    expect(proconnect.introspected).toEqual([]);
+    expect(
+      await (await api_call(app, "GET", "/api/oidc_clients")).json(),
+    ).toEqual([]);
   });
 });
-
-describe("email middleware", () => {
-  test("rejects request without ?email= with 401", async () => {
-    const app = create_test_app();
-    const res = await api_call(app, "GET", "/api/oidc_clients");
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({
-      detail: "Missing authentication headers",
-    });
-  });
-
-  test("rejects request with malformed ?email= with 422", async () => {
-    const app = create_test_app();
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      email: "not-an-email",
-    });
-    expect(res.status).toBe(422);
-    expect(await res.json()).toEqual({ detail: "Invalid email" });
-  });
-
-  test("acts for ?email= in lower case", async () => {
-    const app = create_test_app();
-    const res = await api_call(app, "POST", "/api/oidc_clients", {
-      email: "Test@Example.com",
-      json_data: { name: "Créé en majuscules" },
-    });
-    expect(await res.json()).toMatchObject({
-      collaborators: ["test@example.com"],
-    });
-  });
-});
-
 describe("ProConnect access token", () => {
   const JEANNE = {
     access_token: "jeanne-access-token",
@@ -562,14 +482,13 @@ describe("ProConnect access token", () => {
     expect(await res.json()).toEqual({ detail: "Invalid token" });
   });
 
-  test("refuses a token the federation does not vouch for, even on a valid signed request", async () => {
+  test("refuses a token the federation does not vouch for", async () => {
     const app = create_test_app({
       proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
     });
 
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      authorization: `Bearer ${MARCEL.access_token}`,
-      email: JEANNE.email,
+    const res = await token_call(app, "GET", "/api/oidc_clients", {
+      as: MARCEL,
     });
 
     expect(res.status).toBe(401);
@@ -581,37 +500,22 @@ describe("ProConnect access token", () => {
     { authorization: "Basic amVhbm5lOnNlY3JldA==", title: "Basic credentials" },
     { authorization: "Bearer ", title: "an empty Bearer token" },
     { authorization: "Bearer two tokens", title: "two Bearer tokens" },
-  ])(
-    "refuses $title in Authorization, even on a valid signed request",
-    async ({ authorization }) => {
-      const app = create_test_app({
-        proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
-      });
-
-      const res = await api_call(app, "GET", "/api/oidc_clients", {
-        authorization,
-        email: JEANNE.email,
-      });
-
-      expect(res.status).toBe(401);
-      expect(res.headers.get("WWW-Authenticate")).toBe(
-        'Bearer error="invalid_request"',
-      );
-      expect(await res.json()).toEqual({
-        detail: "Invalid authorization header",
-      });
-    },
-  );
-
-  test("ignores Authorization and checks the signature when token authentication is not configured", async () => {
-    const app = create_test_app();
-
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      authorization: `Bearer ${JEANNE.access_token}`,
-      email: JEANNE.email,
+  ])("refuses $title in Authorization", async ({ authorization }) => {
+    const app = create_test_app({
+      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
     });
 
-    expect(res.status).toBe(200);
+    const res = await token_call(app, "GET", "/api/oidc_clients", {
+      authorization,
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.headers.get("WWW-Authenticate")).toBe(
+      'Bearer error="invalid_request"',
+    );
+    expect(await res.json()).toEqual({
+      detail: "Invalid authorization header",
+    });
   });
 
   test("limits each person separately", async () => {
@@ -648,22 +552,6 @@ describe("ProConnect access token", () => {
     expect(proconnect.introspected).toEqual(["inconnu-1", "inconnu-2"]);
   });
 
-  test("counts signed and token requests against separate global limits", async () => {
-    const app = create_test_app({
-      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
-      rate_limit_per_minute: 1,
-    });
-
-    const signed = await api_call(app, "GET", "/api/oidc_clients", {
-      email: JEANNE.email,
-    });
-    const by_token = await token_call(app, "GET", "/api/oidc_clients", {
-      as: JEANNE,
-    });
-
-    expect([signed.status, by_token.status]).toEqual([200, 200]);
-  });
-
   test("lets a collaborator added in capitals open the client with her own token", async () => {
     const app = create_test_app({
       proconnect: proconnect_vouching_for({ people: [JEANNE, MARCEL] }).fetch,
@@ -688,7 +576,7 @@ describe("ProConnect access token", () => {
     ]);
   });
 
-  test("logs how each change was authenticated", async () => {
+  test("logs who changed a client, with the token's client and subject", async () => {
     const info = spyOn(console, "info").mockImplementation(() => {});
     const app = create_test_app({
       proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
@@ -698,22 +586,18 @@ describe("ProConnect access token", () => {
       as: JEANNE,
       json_data: { name: "Created with a token" },
     });
-    await api_call(app, "POST", "/api/oidc_clients", {
-      email: JEANNE.email,
-      json_data: { name: "Created with a signature" },
-    });
 
-    const [by_token, by_signature] = info.mock.calls
+    const created = info.mock.calls
       .map(([line]) => JSON.parse(line))
       .filter((line) => line.event === "oidc_client.created");
-    expect(by_token).toMatchObject({
-      auth: "token",
-      by: JEANNE.email,
-      client_id: ESPACE_PARTENAIRES,
-      sub: JEANNE.sub,
-    });
-    expect(by_signature).toMatchObject({ auth: "hmac", by: JEANNE.email });
-    expect(by_signature).not.toHaveProperty("sub");
+    expect(created).toMatchObject([
+      {
+        auth: "token",
+        by: JEANNE.email,
+        client_id: ESPACE_PARTENAIRES,
+        sub: JEANNE.sub,
+      },
+    ]);
     info.mockRestore();
   });
 
@@ -943,7 +827,6 @@ describe("ProConnect access token", () => {
 
   test("GET /api/me tells whether the token's person is connected", async () => {
     const app = create_test_app({
-      enable_sandbox: false,
       proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
     });
 
@@ -960,19 +843,6 @@ describe("ProConnect access token", () => {
     );
   });
 
-  test("GET /api/me refuses a signed ?email= request: only a token proves a connection", async () => {
-    const app = create_test_app({
-      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
-    });
-
-    const res = await api_call(app, "GET", "/api/me", { email: CALLER });
-
-    expect(res.status).toBe(401);
-    expect(res.headers.get("WWW-Authenticate")).toBe(
-      'Bearer error="invalid_request"',
-    );
-  });
-
   test("checking GET /api/me leaves the person's oidc_clients budget intact", async () => {
     const app = create_test_app({
       proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
@@ -985,6 +855,20 @@ describe("ProConnect access token", () => {
     });
 
     expect(listed.status).toBe(200);
+  });
+
+  test("asks a request without credentials for a ProConnect token", async () => {
+    const proconnect = proconnect_vouching_for({ people: [JEANNE] });
+    const app = create_test_app({ proconnect: proconnect.fetch });
+
+    const res = await app.request("/api/oidc_clients");
+
+    expect(res.status).toBe(401);
+    expect(res.headers.get("WWW-Authenticate")).toBe("Bearer");
+    expect(await res.json()).toEqual({
+      detail: "Missing authentication headers",
+    });
+    expect(proconnect.introspected).toEqual([]);
   });
 });
 
@@ -1258,18 +1142,13 @@ describe("DELETE /api/oidc_clients/:id", () => {
 describe("invalid JSON body", () => {
   test("POST returns 422 with an Invalid JSON issue", async () => {
     const app = create_test_app();
-    const path = `/api/oidc_clients?email=${encodeURIComponent(CALLER)}`;
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const body = "{not valid json";
-    const signature = sign("POST", path, timestamp, body);
-    const res = await app.request(path, {
+    const res = await app.request("/api/oidc_clients", {
       method: "POST",
       headers: {
-        "X-Signature": signature,
-        "X-Timestamp": timestamp,
+        authorization: `Bearer ${person(CALLER).access_token}`,
         "content-type": "application/json",
       },
-      body,
+      body: "{not valid json",
     });
     expect(res.status).toBe(422);
     const err = (await res.json()) as { detail: Array<{ message: string }> };
@@ -1279,22 +1158,16 @@ describe("invalid JSON body", () => {
   test("PATCH returns 422 with an Invalid JSON issue", async () => {
     const app = create_test_app();
     const created = await api_call(app, "POST", "/api/oidc_clients", {
-      email: CALLER,
       json_data: { name: "x" },
     });
     const body = (await created.json()) as { _id: string };
-    const path = `/api/oidc_clients/${body._id}?email=${encodeURIComponent(CALLER)}`;
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const raw_body = "{not valid json";
-    const signature = sign("PATCH", path, timestamp, raw_body);
-    const res = await app.request(path, {
+    const res = await app.request(`/api/oidc_clients/${body._id}`, {
       method: "PATCH",
       headers: {
-        "X-Signature": signature,
-        "X-Timestamp": timestamp,
+        authorization: `Bearer ${person(CALLER).access_token}`,
         "content-type": "application/json",
       },
-      body: raw_body,
+      body: "{not valid json",
     });
     expect(res.status).toBe(422);
     const err = (await res.json()) as { detail: Array<{ message: string }> };
@@ -1333,25 +1206,14 @@ describe("PATCH TOCTOU between updateOne and response findOne", () => {
       check_ready: async () => {},
       oidc_clients: store,
       oidc_providers_api_secret: OIDC_PROVIDERS_SECRET,
-      oidc_clients_api_secret: OIDC_CLIENTS_SECRET,
       max_timestamp_diff: 300,
       client_secret_cipher_pass: CIPHER_PASS,
-      enable_sandbox_endpoint: true,
       find_unreachable_domains: async () => ok([]),
+      verify_access_token: verify_with(),
     });
     const id = new ObjectId().toHexString();
-    const path = `/api/oidc_clients/${id}?email=${encodeURIComponent(CALLER)}`;
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const body = JSON.stringify({ name: "race" });
-    const signature = sign("PATCH", path, timestamp, body);
-    const res = await app.request(path, {
-      method: "PATCH",
-      headers: {
-        "X-Signature": signature,
-        "X-Timestamp": timestamp,
-        "content-type": "application/json",
-      },
-      body,
+    const res = await api_call(app, "PATCH", `/api/oidc_clients/${id}`, {
+      json_data: { name: "race" },
     });
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ detail: "Not Found" });
@@ -1413,112 +1275,13 @@ describe("unhandled exception in a route returns shaped 500", () => {
       check_ready: async () => {},
       oidc_clients: store,
       oidc_providers_api_secret: OIDC_PROVIDERS_SECRET,
-      oidc_clients_api_secret: OIDC_CLIENTS_SECRET,
       max_timestamp_diff: 300,
       client_secret_cipher_pass: CIPHER_PASS,
-      enable_sandbox_endpoint: true,
       find_unreachable_domains: async () => ok([]),
+      verify_access_token: verify_with(),
     });
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      email: CALLER,
-    });
+    const res = await api_call(app, "GET", "/api/oidc_clients");
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ detail: "Internal Server Error" });
-  });
-});
-
-describe("POST replay within MAX_TIMESTAMP_DIFF creates a duplicate (no replay protection — pcdbapi parity)", () => {
-  test("replaying the same POST creates a second client", async () => {
-    const app = create_test_app();
-    const path = `/api/oidc_clients?email=${encodeURIComponent(CALLER)}`;
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const body = JSON.stringify({ name: "dup" });
-    const signature = sign("POST", path, timestamp, body);
-    const headers = {
-      "X-Signature": signature,
-      "X-Timestamp": timestamp,
-      "content-type": "application/json",
-    };
-
-    const first = await app.request(path, { method: "POST", headers, body });
-    expect(first.status).toBe(200);
-    const first_id = ((await first.json()) as { _id: string })._id;
-
-    const second = await app.request(path, { method: "POST", headers, body });
-    expect(second.status).toBe(200);
-    const second_id = ((await second.json()) as { _id: string })._id;
-
-    expect(first_id).not.toBe(second_id);
-
-    const list_res = await api_call(app, "GET", "/api/oidc_clients", {
-      email: CALLER,
-    });
-    const list = (await list_res.json()) as Array<{ _id: string }>;
-    expect(list).toHaveLength(2);
-    expect(new Set(list.map((c) => c._id)).size).toBe(2);
-  });
-});
-
-describe("sandbox endpoint disabled", () => {
-  test("returns 403 for a valid signature when enable_sandbox_endpoint is false", async () => {
-    const app = create_test_app({ enable_sandbox: false });
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      email: CALLER,
-    });
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "sandbox_disabled" });
-  });
-
-  test("still checks the signature when the sandbox is off", async () => {
-    const app = create_test_app({ enable_sandbox: false });
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      email: CALLER,
-      override_signature: "invalid",
-    });
-    expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ detail: "Invalid signature" });
-  });
-
-  test("does not verify a token when the sandbox is off", async () => {
-    const proconnect = proconnect_vouching_for({ people: [] });
-    const app = create_test_app({
-      enable_sandbox: false,
-      proconnect: proconnect.fetch,
-    });
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      authorization: "Bearer jeton-quelconque",
-      email: CALLER,
-    });
-    expect([res.status, proconnect.introspected]).toEqual([403, []]);
-  });
-});
-
-describe("cross-secret rejection", () => {
-  test("a oidc-providers-secret signed request against sandbox routes is rejected (401)", async () => {
-    const app = create_test_app({
-      enable_sandbox: true,
-      oidc_clients_secret: OIDC_CLIENTS_SECRET,
-      oidc_providers_secret: OIDC_PROVIDERS_SECRET,
-    });
-    const res = await api_call(app, "GET", "/api/oidc_clients", {
-      secret: OIDC_PROVIDERS_SECRET,
-      email: CALLER,
-    });
-    expect(res.status).toBe(401);
-  });
-
-  test("a oidc-clients-secret signed request against oidc providers routes is rejected (401)", async () => {
-    const app = create_test_app({
-      enable_sandbox: true,
-      oidc_clients_secret: OIDC_CLIENTS_SECRET,
-      oidc_providers_secret: OIDC_PROVIDERS_SECRET,
-    });
-    const res = await api_call(
-      app,
-      "GET",
-      `/api/oidc_providers/some-uid/configuration?email=${encodeURIComponent(CALLER)}`,
-      { secret: OIDC_CLIENTS_SECRET },
-    );
-    expect(res.status).toBe(401);
   });
 });

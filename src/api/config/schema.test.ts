@@ -2,17 +2,17 @@ import { describe, expect, test } from "bun:test";
 
 import { config_schema } from "./schema";
 
-const REQUIRED_ENV = {
-  CLIENT_SECRET_CIPHER_PASS: "test-cipher-pass-32-bytes-long!!",
-  OIDC_CLIENTS_API_SECRET: "oidc-clients-api-secret",
-  OIDC_PROVIDERS_API_SECRET: "oidc-providers-api-secret",
-};
-
 const PROCONNECT_ENV = {
   PROCONNECT_ALLOWED_CLIENT_IDS: "espace-client-id, autre-fs-client-id",
   PROCONNECT_CLIENT_ID: "api-partenaires-client-id",
   PROCONNECT_CLIENT_SECRET: "api-partenaires-client-secret",
   PROCONNECT_ISSUER: "https://fca.example/api/v2/",
+};
+
+const REQUIRED_ENV = {
+  CLIENT_SECRET_CIPHER_PASS: "test-cipher-pass-32-bytes-long!!",
+  OIDC_PROVIDERS_API_SECRET: "oidc-providers-api-secret",
+  ...PROCONNECT_ENV,
 };
 
 async function write_fixture(content: string) {
@@ -25,15 +25,13 @@ describe("environment parsing", () => {
   test("applies defaults on a minimal environment", async () => {
     await expect(config_schema.parseAsync(REQUIRED_ENV)).resolves.toEqual({
       CLIENT_SECRET_CIPHER_PASS: REQUIRED_ENV.CLIENT_SECRET_CIPHER_PASS,
-      FEATURE_ENABLE_SANDBOX_ENDPOINT: false,
       LOG_LEVEL: "info",
       MAX_TIMESTAMP_DIFF: 300,
       MONGODB_URI: "mongodb://127.0.0.1:27017/partners",
-      OIDC_CLIENTS_API_SECRET: REQUIRED_ENV.OIDC_CLIENTS_API_SECRET,
       OIDC_PROVIDERS_API_SECRET: REQUIRED_ENV.OIDC_PROVIDERS_API_SECRET,
       OIDC_PROVIDERS_CONFIG: { oidc_providers: [] },
       PORT: 3000,
-      PROCONNECT: undefined,
+      PROCONNECT: expect.anything(),
       RATE_LIMIT_PER_MINUTE: 60,
       RATE_LIMIT_PER_MINUTE_PER_OIDC_PROVIDER: 10,
       RATE_LIMIT_PER_MINUTE_PER_USER: 10,
@@ -134,11 +132,13 @@ describe("environment parsing", () => {
     });
   });
 
-  test("rejects a partial PROCONNECT_* set at boot", async () => {
-    const { PROCONNECT_CLIENT_SECRET: _, ...partial } = PROCONNECT_ENV;
-    await expect(
-      config_schema.parseAsync({ ...REQUIRED_ENV, ...partial }),
-    ).rejects.toThrow("missing PROCONNECT_CLIENT_SECRET");
+  test("refuses to start without each PROCONNECT_* variable", async () => {
+    for (const key of Object.keys(
+      PROCONNECT_ENV,
+    ) as (keyof typeof PROCONNECT_ENV)[]) {
+      const { [key]: _, ...missing_one } = REQUIRED_ENV;
+      await expect(config_schema.parseAsync(missing_one)).rejects.toThrow(key);
+    }
   });
 
   test("rejects an empty entry in PROCONNECT_ALLOWED_CLIENT_IDS at boot", async () => {

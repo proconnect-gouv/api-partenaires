@@ -42,10 +42,8 @@ export interface OidcProviderStore {
 export function create_app({
   check_ready,
   client_secret_cipher_pass,
-  enable_sandbox_endpoint,
   find_unreachable_domains,
   max_timestamp_diff,
-  oidc_clients_api_secret,
   oidc_clients,
   oidc_providers_api_secret,
   oidc_providers_config,
@@ -57,10 +55,8 @@ export function create_app({
 }: {
   check_ready: () => Promise<unknown>;
   client_secret_cipher_pass: string;
-  enable_sandbox_endpoint: boolean;
   find_unreachable_domains: FindUnreachableDomains;
   max_timestamp_diff: number;
-  oidc_clients_api_secret: string;
   oidc_clients: OidcClientStore;
   oidc_providers_api_secret: string;
   oidc_providers_config: OidcProvidersConfig;
@@ -68,7 +64,7 @@ export function create_app({
   rate_limit_per_minute: number;
   rate_limit_per_minute_per_oidc_provider: number;
   rate_limit_per_minute_per_user: number;
-  verify_access_token?: VerifyAccessToken;
+  verify_access_token: VerifyAccessToken;
 }) {
   const oidc_providers_middleware = create_signature_middleware({
     api_secret: oidc_providers_api_secret,
@@ -129,8 +125,8 @@ export function create_app({
       }),
     );
 
-  if (verify_access_token)
-    app.route(
+  app
+    .route(
       "/api/me",
       new Hono()
         .use(
@@ -142,15 +138,11 @@ export function create_app({
           }),
         )
         .get("/", (c) => c.json({ email: c.get("acting_user").email })),
-    );
-
-  if (enable_sandbox_endpoint)
-    app.route(
+    )
+    .route(
       "/api/oidc_clients",
       create_oidc_clients_router({
         authenticate: create_acting_user_middleware({
-          api_secret: oidc_clients_api_secret,
-          max_timestamp_diff,
           rate_limit_per_minute,
           rate_limit_per_minute_per_user,
           verify_access_token,
@@ -158,22 +150,6 @@ export function create_app({
         client_secret_cipher_pass,
         oidc_clients,
       }),
-    );
-  else
-    app.route(
-      "/api/oidc_clients",
-      new Hono()
-        .use(
-          create_signature_middleware({
-            api_secret: oidc_clients_api_secret,
-            max_timestamp_diff,
-          }),
-          create_rate_limit_middleware({
-            key: () => "oidc_clients",
-            limit_per_minute: rate_limit_per_minute,
-          }),
-        )
-        .all("*", (c) => c.json({ error: "sandbox_disabled" }, 403)),
     );
 
   return app.onError((err, c) => {

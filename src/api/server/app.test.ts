@@ -35,10 +35,8 @@ function create_test_app({
   return create_app({
     check_ready,
     client_secret_cipher_pass: "test-cipher-pass-32-bytes-long!!",
-    enable_sandbox_endpoint: false,
     find_unreachable_domains: async () => ok([]),
     max_timestamp_diff: 300,
-    oidc_clients_api_secret: "test-oidc-clients-secret",
     oidc_clients,
     oidc_providers_api_secret: "test-oidc-providers-secret",
     oidc_providers_config: { oidc_providers: [] },
@@ -46,6 +44,9 @@ function create_test_app({
     rate_limit_per_minute,
     rate_limit_per_minute_per_oidc_provider: Infinity,
     rate_limit_per_minute_per_user: Infinity,
+    verify_access_token: async () => {
+      throw new Error("unused in these tests");
+    },
   });
 }
 

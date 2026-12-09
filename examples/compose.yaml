@@ -17,8 +17,12 @@ services:
       CLIENT_SECRET_CIPHER_PASS: JZBlwxfKnbn/RV025aw+dQxk+xoQT+Yr
       LOG_LEVEL: debug
       MONGODB_URI: mongodb://mongo:27017/partners
-      OIDC_CLIENTS_API_SECRET: test-oidc-clients-secret
       OIDC_PROVIDERS_API_SECRET: test-oidc-providers-secret
+      PROCONNECT_ALLOW_HTTP_ISSUER: true
+      PROCONNECT_ALLOWED_CLIENT_IDS: espace-partenaires
+      PROCONNECT_CLIENT_ID: api-partenaires
+      PROCONNECT_CLIENT_SECRET: api-partenaires-secret
+      PROCONNECT_ISSUER: http://proconnect:4000/api/v2
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -205,9 +205,10 @@ export function create_test_app({
     find_unreachable_domains,
     oidc_clients,
     oidc_providers_api_secret: PARTNER_SECRET,
-    oidc_clients_api_secret: "oidc-clients-secret",
     max_timestamp_diff: 300,
     client_secret_cipher_pass: "test-cipher-pass-32-bytes-long!!",
-    enable_sandbox_endpoint: false,
+    verify_access_token: async () => {
+      throw new Error("unused in these tests");
+    },
   });
 }
