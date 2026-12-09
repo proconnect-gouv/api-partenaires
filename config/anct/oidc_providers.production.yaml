@@ -621551,10 +621551,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/normandie/eure/05dbb173-9a4b-4580-8110-4df762648441
         siret: "20005950900014"
         source: candidate
-      - domain: legrostheil.fr
-        fiche: https://lannuaire.service-public.gouv.fr/normandie/eure/05dbb173-9a4b-4580-8110-4df762648441
-        siret: "20005950900014"
-        source: dila
       - domain: mairie-le-bosc-du-theil.fr
         fiche: https://lannuaire.service-public.gouv.fr/normandie/eure/05dbb173-9a4b-4580-8110-4df762648441
         siret: "20005950900014"
