@@ -22,14 +22,9 @@ export const config_schema = z
     CLIENT_SECRET_CIPHER_PASS: z.string().length(32, {
       message: "CLIENT_SECRET_CIPHER_PASS must be exactly 32 characters",
     }),
-    FEATURE_ENABLE_SANDBOX_ENDPOINT: z
-      .enum(["true", "false"])
-      .default("false")
-      .transform((v) => v === "true"),
     LOG_LEVEL: z.enum(log_levels).default("info"),
     MAX_TIMESTAMP_DIFF: z.coerce.number().int().min(1).max(3600).default(300),
     MONGODB_URI: z.string().default("mongodb://127.0.0.1:27017/partners"),
-    OIDC_CLIENTS_API_SECRET: z.string(),
     OIDC_PROVIDERS_API_SECRET: z.string(),
     OIDC_PROVIDERS_CONFIG: z
       .string()
@@ -46,12 +41,10 @@ export const config_schema = z
       .enum(["true", "false"])
       .default("false")
       .transform((v) => v === "true"),
-    PROCONNECT_ALLOWED_CLIENT_IDS: z.string().min(1).optional(),
-    PROCONNECT_CLIENT_ID:
-      proconnect_schema.shape.PROCONNECT_CLIENT_ID.optional(),
-    PROCONNECT_CLIENT_SECRET:
-      proconnect_schema.shape.PROCONNECT_CLIENT_SECRET.optional(),
-    PROCONNECT_ISSUER: proconnect_schema.shape.PROCONNECT_ISSUER.optional(),
+    PROCONNECT_ALLOWED_CLIENT_IDS: z.string().min(1),
+    PROCONNECT_CLIENT_ID: proconnect_schema.shape.PROCONNECT_CLIENT_ID,
+    PROCONNECT_CLIENT_SECRET: proconnect_schema.shape.PROCONNECT_CLIENT_SECRET,
+    PROCONNECT_ISSUER: proconnect_schema.shape.PROCONNECT_ISSUER,
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
     RATE_LIMIT_PER_MINUTE_PER_OIDC_PROVIDER: z.coerce
       .number()
@@ -81,22 +74,7 @@ export const config_schema = z
         PROCONNECT_CLIENT_ID,
         PROCONNECT_CLIENT_SECRET,
         PROCONNECT_ISSUER,
-      } satisfies Record<
-        keyof typeof proconnect_schema.shape,
-        string | undefined
-      >;
-      const missing = Object.entries(proconnect)
-        .filter(([, value]) => value === undefined)
-        .map(([key]) => key);
-      if (missing.length === Object.keys(proconnect_schema.shape).length)
-        return { ...config, PROCONNECT: undefined };
-      if (missing.length > 0) {
-        ctx.addIssue({
-          code: "custom",
-          message: `PROCONNECT_* variables must be set together; missing ${missing.join(", ")}`,
-        });
-        return z.NEVER;
-      }
+      } satisfies Record<keyof typeof proconnect_schema.shape, string>;
       const parsed = proconnect_schema.safeParse(proconnect);
       if (!parsed.success) {
         ctx.addIssue({
