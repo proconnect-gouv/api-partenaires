@@ -32,7 +32,7 @@
   "dependencies": {
     "@proconnect-gouv/proconnect.core": "^1.1.3",
     "hono": "4.13.23",
-    "mongodb": "7.9.1",
+    "mongodb": "7.10.0",
     "openid-client": "6.9.1",
     "zod": "4.6.7"
   },
