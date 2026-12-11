@@ -1,4 +1,13 @@
-import { afterAll, afterEach, describe, expect, spyOn, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  setSystemTime,
+  spyOn,
+  test,
+} from "bun:test";
 
 import { log, set_log_level } from "./index";
 
@@ -6,6 +15,9 @@ describe("log", () => {
   const debug = spyOn(console, "debug").mockImplementation(() => {});
   const info = spyOn(console, "info").mockImplementation(() => {});
 
+  beforeAll(() => {
+    setSystemTime(new Date("2026-12-11T09:00:00.000Z"));
+  });
   afterEach(() => {
     set_log_level("info");
     debug.mockClear();
@@ -15,6 +27,7 @@ describe("log", () => {
   afterAll(() => {
     debug.mockRestore();
     info.mockRestore();
+    setSystemTime();
   });
 
   test("drops debug lines at the default info level", () => {
@@ -22,7 +35,7 @@ describe("log", () => {
     log("info", { event: "http.request" });
     expect(debug).not.toHaveBeenCalled();
     expect(info).toHaveBeenCalledWith(
-      '{"level":"info","event":"http.request"}',
+      '{"level":"info","timestamp":"2026-12-11T09:00:00.000Z","event":"http.request"}',
     );
   });
 
@@ -30,7 +43,7 @@ describe("log", () => {
     set_log_level("debug");
     log("debug", { event: "auth.rejected", reason: "invalid_signature" });
     expect(debug).toHaveBeenCalledWith(
-      '{"level":"debug","event":"auth.rejected","reason":"invalid_signature"}',
+      '{"level":"debug","timestamp":"2026-12-11T09:00:00.000Z","event":"auth.rejected","reason":"invalid_signature"}',
     );
   });
 
