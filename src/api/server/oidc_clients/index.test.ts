@@ -717,6 +717,44 @@ describe("ProConnect access token", () => {
     info.mockRestore();
   });
 
+  test("logs the source address and FS of every request", async () => {
+    const info = spyOn(console, "info").mockImplementation(() => {});
+    const app = create_test_app({
+      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
+    });
+
+    await app.request(
+      "/api/oidc_clients",
+      {
+        headers: {
+          authorization: `Bearer ${JEANNE.access_token}`,
+          "x-forwarded-for": "203.0.113.7, 198.51.100.2",
+        },
+      },
+      { peer_address: "192.0.2.10" },
+    );
+    await app.request("/api/oidc_clients", {}, { peer_address: "192.0.2.11" });
+
+    const [by_token, unauthenticated] = info.mock.calls
+      .map(([line]) => JSON.parse(line))
+      .filter((line) => line.event === "http.request");
+    expect(by_token).toMatchObject({
+      auth: "token",
+      client_id: ESPACE_PARTENAIRES,
+      "http.request.header.x-forwarded-for": "203.0.113.7, 198.51.100.2",
+      "network.peer.address": "192.0.2.10",
+      status: 200,
+      sub: JEANNE.sub,
+    });
+    expect(by_token).not.toHaveProperty("by");
+    expect(unauthenticated).toMatchObject({
+      "network.peer.address": "192.0.2.11",
+      status: 401,
+    });
+    expect(unauthenticated).not.toHaveProperty("client_id");
+    info.mockRestore();
+  });
+
   test.each<{ proconnect: CustomFetch; title: string }>([
     {
       proconnect: proconnect_vouching_for({

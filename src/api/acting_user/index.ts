@@ -45,3 +45,18 @@ export function acting_user_log_fields(acting_user: ActingUser) {
       return assert_never(acting_user);
   }
 }
+
+export function acting_user_source_fields(acting_user: ActingUser) {
+  switch (acting_user.auth) {
+    case "hmac":
+      return { auth: acting_user.auth };
+    case "token":
+      return {
+        auth: acting_user.auth,
+        client_id: acting_user.client_id,
+        sub: acting_user.sub,
+      };
+    default:
+      return assert_never(acting_user);
+  }
+}
