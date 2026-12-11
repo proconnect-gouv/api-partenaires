@@ -203923,10 +203923,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
         siret: "21090042900015"
         source: candidate
-      - domain: labastide-serou.fr
-        fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
-        siret: "21090042900015"
-        source: dila
       - domain: labastidedeserou.fr
         fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
         siret: "21090042900015"
@@ -213028,10 +213024,6 @@ oidc_providers:
       - domain: hautesavoie.fr
         fiche: https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/haute-savoie/e3eeeed2-a4a8-4bfd-a04b-db515034da42
         siret: "22740001700074"
-        source: dila
-      - domain: hautecour-savoie.fr
-        fiche: https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/savoie/b2946ff3-cda1-4d0e-8990-baa7802bdb75
-        siret: "21730131600014"
         source: dila
       - domain: hautecour.fr
         fiche: https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/savoie/b2946ff3-cda1-4d0e-8990-baa7802bdb75
@@ -536729,10 +536721,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/hauts-de-france/pas-de-calais/3328cf98-baa0-4f29-b5bc-1d9b9b4af1ca
         siret: "21620416400018"
         source: candidate
-      - domain: hautecour-savoie.fr
-        fiche: https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/savoie/b2946ff3-cda1-4d0e-8990-baa7802bdb75
-        siret: "21730131600014"
-        source: dila
       - domain: hautecour.fr
         fiche: https://lannuaire.service-public.gouv.fr/bourgogne-franche-comte/jura/451dc066-4f7d-4b19-8f0d-223ce9ee9f41
         siret: "21390265300012"
@@ -561493,10 +561481,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
         siret: "21090042900015"
         source: candidate
-      - domain: labastide-serou.fr
-        fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
-        siret: "21090042900015"
-        source: dila
       - domain: labastidedeserou.fr
         fiche: https://lannuaire.service-public.gouv.fr/occitanie/ariege/01515157-916d-4e2b-9335-436a1e6284e9
         siret: "21090042900015"
