@@ -59,7 +59,7 @@ function create_access_token_middleware({
       c.req.header("Authorization") ?? "",
     )?.[1];
     if (!access_token) {
-      log("debug", {
+      log("info", {
         event: "auth.rejected",
         reason: "invalid_authorization_header",
       });
@@ -98,7 +98,11 @@ function create_access_token_middleware({
     const verdict = verified.value;
     switch (verdict.kind) {
       case "rejected":
-        log("debug", { event: "auth.rejected", reason: verdict.reason });
+        log("info", {
+          client_id: verdict.client_id,
+          event: "auth.rejected",
+          reason: verdict.reason,
+        });
         c.header("WWW-Authenticate", 'Bearer error="invalid_token"');
         return c.json({ detail: "Invalid token" }, 401);
       case "verified": {

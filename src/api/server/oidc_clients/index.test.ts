@@ -437,6 +437,35 @@ describe("ProConnect access token", () => {
     expect(res.status).toBe(200);
   });
 
+  test("logs every rejected credential at info level, with the token's FS when known", async () => {
+    const info = spyOn(console, "info").mockImplementation(() => {});
+    const app = create_test_app({
+      allowed_client_ids: ["service-voisin"],
+      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
+    });
+
+    await token_call(app, "GET", "/api/oidc_clients", { as: JEANNE });
+    await api_call(app, "GET", "/api/oidc_clients", {
+      email: JEANNE.email,
+      override_signature: "forged",
+    });
+
+    const rejected = info.mock.calls
+      .map(([line]) => JSON.parse(line))
+      .filter((line) => line.event === "auth.rejected");
+    expect(rejected).toMatchObject([
+      {
+        client_id: ESPACE_PARTENAIRES,
+        event: "auth.rejected",
+        level: "info",
+        reason: "token_client_mismatch",
+      },
+      { event: "auth.rejected", level: "info", reason: "invalid_signature" },
+    ]);
+    expect(rejected[1]).not.toHaveProperty("client_id");
+    info.mockRestore();
+  });
+
   test("asks the federation once per request", async () => {
     const proconnect = proconnect_vouching_for({ people: [JEANNE] });
     const app = create_test_app({ proconnect: proconnect.fetch });
