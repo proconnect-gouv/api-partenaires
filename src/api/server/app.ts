@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { contextStorage } from "hono/context-storage";
 import { requestId } from "hono/request-id";
+import { routePath } from "hono/route";
 
 import type { OidcProvidersConfig } from "#src/allowlist";
 import { acting_user_source_fields } from "#src/api/acting_user";
@@ -103,6 +104,7 @@ export function create_app({
         duration_ms: Math.round(performance.now() - start),
         event: "http.request",
         "http.request.header.x-forwarded-for": c.req.header("X-Forwarded-For"),
+        "http.route": routePath(c, -1),
         method: c.req.method,
         "network.peer.address": c.env?.peer_address,
         path: c.req.path,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import type { OidcClientStore } from "#src/api/server/oidc_clients";
 import { ok } from "#src/utils";
@@ -81,5 +81,36 @@ describe("rate limit", () => {
       const res = await app.request("/api/oidc_providers/any/configuration");
       expect(res.status).toBe(401);
     }
+  });
+});
+
+describe("request log", () => {
+  test("names the route template apart from the requested path", async () => {
+    const info = spyOn(console, "info").mockImplementation(() => {});
+    const app = create_test_app();
+
+    await app.request("/api/oidc_providers/fi-a/attached_email_domains/a.fr", {
+      method: "PUT",
+    });
+    await app.request("/api/oidc_providers/fi-b/attached_email_domains/b.fr", {
+      method: "DELETE",
+    });
+
+    expect(
+      info.mock.calls
+        .map(([line]) => JSON.parse(line))
+        .filter((line) => line.event === "http.request")
+        .map((line) => [line.path, line["http.route"]]),
+    ).toEqual([
+      [
+        "/api/oidc_providers/fi-a/attached_email_domains/a.fr",
+        "/api/oidc_providers/:uid/attached_email_domains/:domain",
+      ],
+      [
+        "/api/oidc_providers/fi-b/attached_email_domains/b.fr",
+        "/api/oidc_providers/:uid/attached_email_domains/:domain",
+      ],
+    ]);
+    info.mockRestore();
   });
 });
