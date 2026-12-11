@@ -49,6 +49,7 @@ export type AccessTokenVerdict =
     }
   | {
       readonly kind: "rejected";
+      readonly client_id: string | undefined;
       readonly reason:
         | "token_client_mismatch"
         | "token_email_missing"
@@ -102,15 +103,28 @@ function judge_introspection({
   introspection: z.infer<typeof introspection_schema>;
   userinfo_configs: ReadonlyMap<string, client.Configuration>;
 }) {
-  if (!active) return { kind: "rejected", reason: "token_inactive" } as const;
+  if (!active)
+    return { kind: "rejected", client_id, reason: "token_inactive" } as const;
   const userinfo_config =
     client_id === undefined ? undefined : userinfo_configs.get(client_id);
   if (client_id === undefined || userinfo_config === undefined)
-    return { kind: "rejected", reason: "token_client_mismatch" } as const;
+    return {
+      kind: "rejected",
+      client_id,
+      reason: "token_client_mismatch",
+    } as const;
   if (token_type !== "Bearer")
-    return { kind: "rejected", reason: "token_type_mismatch" } as const;
+    return {
+      kind: "rejected",
+      client_id,
+      reason: "token_type_mismatch",
+    } as const;
   if (!sub)
-    return { kind: "rejected", reason: "token_subject_missing" } as const;
+    return {
+      kind: "rejected",
+      client_id,
+      reason: "token_subject_missing",
+    } as const;
   return { kind: "active", client_id, sub, userinfo_config } as const;
 }
 
@@ -121,6 +135,9 @@ function judge_userinfo({
   token: Extract<ReturnType<typeof judge_introspection>, { kind: "active" }>;
   userinfo: Result<unknown, HttpFailure>;
 }): Result<AccessTokenVerdict, ProconnectFailure> {
+  const rejected = (
+    reason: Extract<AccessTokenVerdict, { kind: "rejected" }>["reason"],
+  ) => ok({ kind: "rejected", client_id: token.client_id, reason } as const);
   if (!userinfo.ok) {
     const failure = userinfo.error;
     switch (failure.kind) {
@@ -129,15 +146,15 @@ function judge_userinfo({
           failure.cause instanceof client.ClientError &&
           failure.cause.code === "OAUTH_JSON_ATTRIBUTE_COMPARISON_FAILED"
         )
-          return ok({ kind: "rejected", reason: "token_subject_mismatch" });
+          return rejected("token_subject_mismatch");
         return err(federation_unavailable(failure));
       case "http_error":
         switch (failure.http_status) {
           // The federation session can end between introspection and userinfo.
           case 401:
-            return ok({ kind: "rejected", reason: "token_inactive" });
+            return rejected("token_inactive");
           case 403:
-            return ok({ kind: "rejected", reason: "token_scope_insufficient" });
+            return rejected("token_scope_insufficient");
         }
         return err(federation_unavailable(failure));
       case "request_failed":
@@ -149,7 +166,7 @@ function judge_userinfo({
   }
   const claims = userinfo_schema.safeParse(userinfo.value);
   if (!claims.success || claims.data.email === undefined)
-    return ok({ kind: "rejected", reason: "token_email_missing" });
+    return rejected("token_email_missing");
   return ok({
     kind: "verified",
     client_id: token.client_id,
