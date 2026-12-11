@@ -42,7 +42,7 @@ L'endpoint sandbox `/api/oidc_clients*` accepte deux authentifications ; la pré
 
 Les emails (`?email=`, email du jeton, `collaborators` du corps) sont lus sans espaces autour et en minuscules ; un `collaborators` qui n'est pas un email répond `422`.
 
-Les quatre variables `PROCONNECT_*` se définissent ensemble ou pas du tout ; sans elles, toute requête suit le chemin signé. Les jetons inconnus partagent la limite globale `RATE_LIMIT_PER_MINUTE` avant toute introspection : un flot de faux jetons peut épuiser cette limite pour tous. Les journaux `oidc_client.created|updated|deleted` indiquent l'authentification utilisée (`auth` : `hmac` ou `token`, plus `client_id` et `sub` pour un jeton).
+Les quatre variables `PROCONNECT_*` se définissent ensemble ou pas du tout ; sans elles, toute requête suit le chemin signé. Les jetons inconnus partagent la limite globale `RATE_LIMIT_PER_MINUTE` avant toute introspection : un flot de faux jetons peut épuiser cette limite pour tous. Les journaux `oidc_client.created|updated|deleted` indiquent l'authentification utilisée (`auth` : `hmac` ou `token`, plus `client_id` et `sub` pour un jeton). Chaque requête traitée par l'application produit un journal `http.request` avec l'adresse de la connexion (`network.peer.address`, une IPv4 sans préfixe `::ffff:`), l'en-tête `X-Forwarded-For` tel que reçu (`http.request.header.x-forwarded-for`, non vérifié) et, une fois l'appelant authentifié, `auth` plus, pour un jeton, le `client_id` du FS émetteur et le `sub` de la personne ; son email n'y figure pas.
 
 ```yaml
 # oidc_providers.yaml

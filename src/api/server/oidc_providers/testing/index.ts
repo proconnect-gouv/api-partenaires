@@ -1,7 +1,5 @@
 import { createHmac } from "node:crypto";
 
-import type { Hono } from "hono";
-
 import type { FindUnreachableDomains } from "#src/api/domain_reachable";
 import type { OidcProvider } from "#src/api/oidc_providers";
 import { create_app, type OidcProviderUpdate } from "#src/api/server";
@@ -41,7 +39,7 @@ export function api_call({
   method,
   path,
 }: {
-  app: Pick<Hono, "request">;
+  app: Pick<ReturnType<typeof create_app>, "request">;
   json_data?: unknown;
   method: string;
   path: string;

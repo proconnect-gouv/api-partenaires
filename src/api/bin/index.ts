@@ -1,3 +1,4 @@
+import type { Server } from "bun";
 import { MongoClient } from "mongodb";
 
 import { config_schema } from "#src/api/config";
@@ -50,6 +51,11 @@ const app = create_app({
 });
 
 export default {
-  fetch: app.fetch,
+  fetch: (request: Request, server: Server<undefined>) =>
+    app.fetch(request, {
+      peer_address: server
+        .requestIP(request)
+        ?.address.replace(/^::ffff:(?=[\d.]+$)/, ""),
+    }),
   port: config.PORT,
 };

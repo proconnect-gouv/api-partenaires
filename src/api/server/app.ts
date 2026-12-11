@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 
 import type { OidcProvidersConfig } from "#src/allowlist";
+import { acting_user_source_fields } from "#src/api/acting_user";
 import type { FindUnreachableDomains } from "#src/api/domain_reachable";
 import { log, log_enabled } from "#src/api/log";
 import type { OidcProvider } from "#src/api/oidc_providers";
@@ -12,11 +13,14 @@ import {
 import { create_oidc_providers_router } from "#src/api/server/oidc_providers";
 
 import {
+  type ActingUserEnv,
   create_acting_user_middleware,
   create_token_middleware,
 } from "./acting_user_middleware";
 import { create_rate_limit_middleware } from "./rate_limit_middleware";
 import { create_signature_middleware } from "./signature_middleware";
+
+export type RequestBindings = { peer_address: string | undefined };
 
 export type OidcProviderUpdate =
   | { $addToSet: { attachedEmailDomains: string } }
@@ -84,16 +88,23 @@ export function create_app({
       limit_per_minute: rate_limit_per_minute_per_oidc_provider,
     });
 
-  const app = new Hono()
+  const app = new Hono<{
+    Bindings: RequestBindings | undefined;
+    Variables: Partial<ActingUserEnv["Variables"]>;
+  }>()
     .use(async (c, next) => {
       const start = performance.now();
       await next();
+      const acting_user = c.get("acting_user");
       log("info", {
         duration_ms: Math.round(performance.now() - start),
         event: "http.request",
+        "http.request.header.x-forwarded-for": c.req.header("X-Forwarded-For"),
         method: c.req.method,
+        "network.peer.address": c.env?.peer_address,
         path: c.req.path,
         status: c.res.status,
+        ...(acting_user && acting_user_source_fields(acting_user)),
       });
       if (c.res.status >= 400 && log_enabled("debug"))
         log("debug", {
