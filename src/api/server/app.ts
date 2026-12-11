@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { contextStorage } from "hono/context-storage";
+import { requestId } from "hono/request-id";
 
 import type { OidcProvidersConfig } from "#src/allowlist";
 import { acting_user_source_fields } from "#src/api/acting_user";
@@ -92,6 +94,7 @@ export function create_app({
     Bindings: RequestBindings | undefined;
     Variables: Partial<ActingUserEnv["Variables"]>;
   }>()
+    .use(contextStorage(), requestId())
     .use(async (c, next) => {
       const start = performance.now();
       await next();

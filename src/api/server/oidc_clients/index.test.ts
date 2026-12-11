@@ -20,6 +20,10 @@ const ESPACE_PARTENAIRES = "espace-partenaires";
 const OIDC_CLIENTS_SECRET = "test-oidc-clients-secret";
 const OIDC_PROVIDERS_SECRET = "test-oidc-providers-secret";
 const PROCONNECT_ISSUER = "https://proconnect.example/api/v2";
+const request_line_fields = {
+  "request.id": expect.any(String),
+  timestamp: expect.any(String),
+};
 
 type Person = { access_token: string; email: string; sub: string };
 
@@ -784,6 +788,30 @@ describe("ProConnect access token", () => {
     info.mockRestore();
   });
 
+  test("ties every line of a request to the id it returns", async () => {
+    const info = spyOn(console, "info").mockImplementation(() => {});
+    const app = create_test_app({
+      proconnect: proconnect_vouching_for({ people: [JEANNE] }).fetch,
+    });
+
+    const created = await token_call(app, "POST", "/api/oidc_clients", {
+      as: JEANNE,
+      json_data: { name: "Traced" },
+    });
+    await token_call(app, "GET", "/api/oidc_clients", { as: JEANNE });
+
+    const lines = info.mock.calls.map(([line]) => JSON.parse(line));
+    const request_id = created.headers.get("X-Request-Id");
+    expect(
+      lines
+        .filter((line) => line["request.id"] === request_id)
+        .map((line) => line.event),
+    ).toEqual(["proconnect.discovered", "oidc_client.created", "http.request"]);
+    expect(lines.at(-1).event).toBe("http.request");
+    expect(lines.at(-1)["request.id"]).not.toBe(request_id);
+    info.mockRestore();
+  });
+
   test.each<{ proconnect: CustomFetch; title: string }>([
     {
       proconnect: proconnect_vouching_for({
@@ -896,6 +924,7 @@ describe("ProConnect access token", () => {
       });
       expect(lines.map((line) => JSON.parse(line))).toEqual([
         {
+          ...request_line_fields,
           event: "proconnect.credentials.rejected",
           level: "error",
           "url.full": `${PROCONNECT_ISSUER}/token/introspection`,
@@ -921,6 +950,7 @@ describe("ProConnect access token", () => {
 
     const lines = error.mock.calls.map(([line]) => String(line));
     expect(lines.map((line) => JSON.parse(line))).toContainEqual({
+      ...request_line_fields,
       "error.type": "http_error",
       event: "proconnect.request.failed",
       "http.response.status_code": 502,
@@ -961,6 +991,7 @@ describe("ProConnect access token", () => {
 
     const logged = lines.map((line) => JSON.parse(line));
     expect(logged).toContainEqual({
+      ...request_line_fields,
       event: "proconnect.request",
       level: "debug",
       "url.full": `${PROCONNECT_ISSUER}/token/introspection`,
@@ -995,6 +1026,7 @@ describe("ProConnect access token", () => {
 
       const lines = error.mock.calls.map(([line]) => String(line));
       expect(lines.map((line) => JSON.parse(line))).toContainEqual({
+        ...request_line_fields,
         "error.type": "request_failed",
         "exception.message": thrown.message,
         "exception.type": type,
