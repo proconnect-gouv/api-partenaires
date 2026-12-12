@@ -1,5 +1,31 @@
 # Changelog
 
+## [2026.12.1](https://github.com/proconnect-gouv/api-partenaires/compare/2026.12.0...2026.12.1) (2026-12-12)
+
+### Changements
+
+- Correction de l’allowlist d’après l’annuaire DILA : `labastide-serou.fr` (fournisseur `9bcbc587`) retiré, `hautecour-savoie.fr` (fournisseur `c268fac9`) retiré, `hautecour-savoie.fr` (fournisseur `f5154035`) retiré, `labastide-serou.fr` (fournisseur `f5154035`) retiré.
+
+### Ajouté
+
+- ✨ log the route template of every request ([#302](https://github.com/proconnect-gouv/api-partenaires/issues/302)) ([d57e2cb](https://github.com/proconnect-gouv/api-partenaires/commit/d57e2cbc695cc7890ee128abaaf52b70b3aca407))
+- ✨ tie every log line to its request and time ([#301](https://github.com/proconnect-gouv/api-partenaires/issues/301)) ([1ae3f32](https://github.com/proconnect-gouv/api-partenaires/commit/1ae3f3201fbe634861820cf65382715ffb27ec22))
+- ✨ log rejected credentials at info level with the token's FS ([#300](https://github.com/proconnect-gouv/api-partenaires/issues/300)) ([da2ec10](https://github.com/proconnect-gouv/api-partenaires/commit/da2ec10d99a05b2f28a09766c78e5d9fe20f475c))
+- ✨ log the source address and FS of every request ([#299](https://github.com/proconnect-gouv/api-partenaires/issues/299)) ([3796437](https://github.com/proconnect-gouv/api-partenaires/commit/3796437c5c32f215ba33347148628d4ac1204ad0))
+
+### Modifié
+
+- 🔧 drop 4 rows DILA refuses ([#296](https://github.com/proconnect-gouv/api-partenaires/issues/296)) ([d9ee728](https://github.com/proconnect-gouv/api-partenaires/commit/d9ee7285d142c35a415c4502c58c695d41aaa54a))
+
+### Corrigé
+
+- 🐛 close the apotropaic alert when a fix to the allowlist merges ([#303](https://github.com/proconnect-gouv/api-partenaires/issues/303)) ([15e1f63](https://github.com/proconnect-gouv/api-partenaires/commit/15e1f63d1eb4211324b950cd116f76317be0f3a0))
+
+### Dépendances
+
+- ⬆️ Bump alpine to v3.25.0 ([#293](https://github.com/proconnect-gouv/api-partenaires/issues/293)) ([993e5e5](https://github.com/proconnect-gouv/api-partenaires/commit/993e5e5b6f6086073785c54661774dc091d19d80))
+- ⬆️ Bump mongodb from 7.9.1 to 7.10.0 ([#294](https://github.com/proconnect-gouv/api-partenaires/issues/294)) ([35dda9d](https://github.com/proconnect-gouv/api-partenaires/commit/35dda9d77632ceaeaae354872680780eca183fd6))
+
 ## [2026.12.0](https://github.com/proconnect-gouv/api-partenaires/compare/2026.11.6...2026.12.0) (2026-12-09)
 
 ### Changements
