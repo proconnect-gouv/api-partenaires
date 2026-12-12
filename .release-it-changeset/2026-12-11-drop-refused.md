@@ -1,1 +1,0 @@
-Correction de l’allowlist d’après l’annuaire DILA : `labastide-serou.fr` (fournisseur `9bcbc587`) retiré, `hautecour-savoie.fr` (fournisseur `c268fac9`) retiré, `hautecour-savoie.fr` (fournisseur `f5154035`) retiré, `labastide-serou.fr` (fournisseur `f5154035`) retiré.
