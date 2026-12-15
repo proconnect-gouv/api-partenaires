@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.2](https://github.com/proconnect-gouv/api-partenaires/compare/2026.12.1...2026.12.2) (2026-12-15)
+
+### Dépendances
+
+- ⬆️ Bump hono from 4.13.23 to 4.13.24 ([#292](https://github.com/proconnect-gouv/api-partenaires/issues/292)) ([1af5093](https://github.com/proconnect-gouv/api-partenaires/commit/1af50933d57ea05b03da079b3901865f507e5e07))
+
 ## [2026.12.1](https://github.com/proconnect-gouv/api-partenaires/compare/2026.12.0...2026.12.1) (2026-12-14)
 
 ### Changements
