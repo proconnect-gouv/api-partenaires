@@ -131128,10 +131128,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/loiret/715aa30c-67fd-4348-9016-46d19cd1e5d9
         siret: "24450021100127"
         source: dila
-      - domain: legiennois.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/loiret/715aa30c-67fd-4348-9016-46d19cd1e5d9
-        siret: "24450021100127"
-        source: dila
       - domain: cc-laseptaine.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/cher/6367e3f6-0f95-4398-a7c8-1cc55104be3d
         siret: "24180037400050"
@@ -131199,10 +131195,6 @@ oidc_providers:
       - domain: cctoval.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/8ee26224-c2bd-4c0a-ad3d-2586841e2fa1
         siret: "20007298100018"
-        source: dila
-      - domain: cc-tvv.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/788ff095-f031-4dde-84bb-aec870f45f34
-        siret: "20007266800011"
         source: dila
       - domain: tourainevalleedelindre.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/f5a5f10f-f4f1-47ee-8150-98f5460db5a3
@@ -393933,10 +393925,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/loiret/715aa30c-67fd-4348-9016-46d19cd1e5d9
         siret: "24450021100127"
         source: dila
-      - domain: legiennois.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/loiret/715aa30c-67fd-4348-9016-46d19cd1e5d9
-        siret: "24450021100127"
-        source: dila
       - domain: ccgcc48.fr
         fiche: https://lannuaire.service-public.gouv.fr/occitanie/lozere/c2962cb7-65e0-4004-b519-466e722e2781
         siret: "20006915100138"
@@ -395076,10 +395064,6 @@ oidc_providers:
       - domain: cctoval.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/8ee26224-c2bd-4c0a-ad3d-2586841e2fa1
         siret: "20007298100018"
-        source: dila
-      - domain: cc-tvv.fr
-        fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/788ff095-f031-4dde-84bb-aec870f45f34
-        siret: "20007266800011"
         source: dila
       - domain: tourainevalleedelindre.fr
         fiche: https://lannuaire.service-public.gouv.fr/centre-val-de-loire/indre-et-loire/f5a5f10f-f4f1-47ee-8150-98f5460db5a3
@@ -685562,10 +685546,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/grand-est/aube/fd452d4a-ead7-4b02-89bd-f4a95c8b1e99
         siret: "21100207600019"
         source: candidate
-      - domain: cc-atrebatie.fr
-        fiche: https://lannuaire.service-public.gouv.fr/hauts-de-france/pas-de-calais/e9111ea2-5983-478b-94cc-5471e1bf9690
-        siret: "21620536900012"
-        source: dila
       - domain: magnicourt-en-comte.fr
         fiche: https://lannuaire.service-public.gouv.fr/hauts-de-france/pas-de-calais/e9111ea2-5983-478b-94cc-5471e1bf9690
         siret: "21620536900012"
@@ -1052056,10 +1052036,6 @@ oidc_providers:
         fiche: https://lannuaire.service-public.gouv.fr/nouvelle-aquitaine/pyrenees-atlantiques/23918930-eb81-41c7-8283-c41a28678530
         siret: "21640545600015"
         source: candidate
-      - domain: urrugne.eus
-        fiche: https://lannuaire.service-public.gouv.fr/nouvelle-aquitaine/pyrenees-atlantiques/23918930-eb81-41c7-8283-c41a28678530
-        siret: "21640545600015"
-        source: dila
       - domain: urrugne.fr
         fiche: https://lannuaire.service-public.gouv.fr/nouvelle-aquitaine/pyrenees-atlantiques/23918930-eb81-41c7-8283-c41a28678530
         siret: "21640545600015"

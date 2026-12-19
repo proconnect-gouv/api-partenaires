@@ -1,0 +1,1 @@
+Correction de l’allowlist d’après l’annuaire DILA : `legiennois.fr` (fournisseur `82263f77`) retiré, `cc-tvv.fr` (fournisseur `82263f77`) retiré, `legiennois.fr` (fournisseur `f5154035`) retiré, `cc-tvv.fr` (fournisseur `f5154035`) retiré, `cc-atrebatie.fr` (fournisseur `f5154035`) retiré, `urrugne.eus` (fournisseur `f5154035`) retiré.
